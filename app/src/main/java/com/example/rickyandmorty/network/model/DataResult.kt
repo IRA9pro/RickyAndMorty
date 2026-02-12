@@ -25,6 +25,11 @@ inline fun <T, R, E : AppError> DataResult<T, E>.map(transform: (T) -> R): DataR
     }
 }
 
+inline fun <T, E : AppError> DataResult<T, E>.onSuccess(action: (T) -> Unit): DataResult<T, E> {
+    if (this is DataResult.Success) action(data)
+    return this
+}
+
 inline fun <T, E : AppError> DataResult<T, E>.onError(action: (E) -> Unit): DataResult<T, E> {
     if (this is DataResult.Error) action(error)
     return this
