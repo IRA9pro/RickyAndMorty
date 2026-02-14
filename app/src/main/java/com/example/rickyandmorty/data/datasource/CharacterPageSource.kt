@@ -3,35 +3,40 @@ package com.example.rickyandmorty.data.datasource
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import com.example.rickyandmorty.domain.model.Character
+import com.example.rickyandmorty.domain.model.CharacterParams
 import com.example.rickyandmorty.domain.model.CharacterResponse
 import com.example.rickyandmorty.network.model.AppError
 import com.example.rickyandmorty.network.model.DataResult
-import com.example.rickyandmorty.network.model.onError
-import com.example.rickyandmorty.network.model.onSuccess
 
 const val START_INDEX = 1
 
 class CharacterPageSource(
-    val result: DataResult<CharacterResponse, AppError>
+    private val requestParams: CharacterParams,
+    private val request: suspend (CharacterParams) -> DataResult<CharacterResponse, AppError>
 ) : PagingSource<Int, Character>() {
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Character> {
-        val currentKey = params.key ?: START_INDEX
+        val page = params.key ?: START_INDEX
 
-        try {
-            result.onSuccess { data ->
-                return LoadResult.Page(
-                    data = data.results.orEmpty(),
-                    prevKey = data.info?.prev?.let { currentKey.minus(1) },
-                    nextKey = data.info?.next?.let { currentKey.plus(1) }
+
+        return when (val result = request(requestParams)) {
+            is DataResult.Success -> {
+                val characters = result.data.results
+
+                LoadResult.Page(
+                    data = characters,
+                    prevKey = if (page == START_INDEX) null else page - 1,
+                    nextKey = if (characters.isEmpty() || result.data.info.next == null) null else page + 1
                 )
-            }.onError { error ->
-                return LoadResult.Error(throwable = Throwable(message = "Error on Paging Source"))
             }
-        } catch (e: Exception) {
-            return LoadResult.Error(e)
+
+            is DataResult.Error -> {
+                val throwable = if (result.error is AppError.Api.TooManyRequests)
+                    result.error.copy("Ты плохой и больше данных мы тебе не дадим").asThrowable()
+                else result.error.asThrowable()
+                LoadResult.Error(throwable)
+            }
         }
-        return TODO("Provide the return value")
     }
 
     override fun getRefreshKey(state: PagingState<Int, Character>): Int? {

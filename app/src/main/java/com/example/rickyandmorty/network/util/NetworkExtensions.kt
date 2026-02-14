@@ -14,7 +14,6 @@ import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import kotlinx.coroutines.CoroutineDispatcher
-import okhttp3.Dispatcher
 
 suspend inline fun <reified T> HttpClient.safeGet(
     url: String,

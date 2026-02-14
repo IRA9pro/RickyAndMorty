@@ -3,8 +3,8 @@ package com.example.rickyandmorty.data.mapper
 import com.example.rickyandmorty.data.model.CharacterDto
 import com.example.rickyandmorty.data.model.CharacterLocationDto
 import com.example.rickyandmorty.data.model.CharacterResponseDto
-import com.example.rickyandmorty.domain.model.Character
 import com.example.rickyandmorty.data.model.InfoDto
+import com.example.rickyandmorty.domain.model.Character
 import com.example.rickyandmorty.domain.model.CharacterLocation
 import com.example.rickyandmorty.domain.model.CharacterResponse
 import com.example.rickyandmorty.domain.model.Info
